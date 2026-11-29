@@ -47,8 +47,9 @@ try {
         }
         else {
             New-Item -ItemType Directory -Force Logs | Out-Null
-            Start-Process dotnet "run", "--file", "Tools/review-server.cs" -WorkingDirectory $root -WindowStyle Hidden `
-                -RedirectStandardOutput "Logs/review-server.log" -RedirectStandardError "Logs/review-server-errors.log"
+            # cmd redirects, since -RedirectStandardOutput makes the server inherit our output pipe and hang whoever reads it
+            Start-Process cmd "/c", "dotnet run --file Tools/review-server.cs > Logs\review-server.log 2> Logs\review-server-errors.log" `
+                -WorkingDirectory $root -WindowStyle Hidden
             "review server started on http://127.0.0.1:5501, logging to Logs/review-server.log"
         }
     }

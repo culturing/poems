@@ -15,8 +15,9 @@ function Listening {
 
 if (-not (Listening)) {
     New-Item -ItemType Directory -Force "$root/Logs" | Out-Null
-    Start-Process dotnet "run", "--file", "Tools/docs-server.cs" -WorkingDirectory $root -WindowStyle Hidden `
-        -RedirectStandardOutput "$root/Logs/docs-server.log" -RedirectStandardError "$root/Logs/docs-server-errors.log"
+    # cmd redirects, since -RedirectStandardOutput makes the server inherit our output pipe and hang whoever reads it
+    Start-Process cmd "/c", "dotnet run --file Tools/docs-server.cs > Logs\docs-server.log 2> Logs\docs-server-errors.log" `
+        -WorkingDirectory $root -WindowStyle Hidden
 
     # The first run compiles the server, which takes a while
     $deadline = (Get-Date).AddSeconds(60)
